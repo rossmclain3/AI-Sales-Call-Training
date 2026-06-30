@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ASB Sales Trainer · Practice Calls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#15233B;--navy2:#1d3050;--red:#D6453F;--gold:#E0A33E;--gold-d:#9A6B12;
+  --steel:#2B5A9E;--steel-l:#4f7fc4;--green:#268064;--green-l:#2fa37e;
+  --ink:#15233B;--ink-soft:#52617a;--ink-dim:#8a96ab;
+  --bg:#F4F1EA;--card:#fff;--line:#E2DDD0;--line2:#d0cabb;
+  --shadow:0 4px 20px rgba(21,35,59,.10);--shadow-lg:0 10px 40px rgba(21,35,59,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.55;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:18px 15px 90px}
+.screen{display:none;animation:fade .35s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.appbar .logo{font-family:"Fraunces",serif;font-weight:900;font-size:19px;color:var(--navy)}
+.appbar .logo span{color:var(--red)}
+.appbar .pin{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-dim)}
+
+/* setup */
+.hero{text-align:center;padding:8px 6px 2px}
+.hero h1{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(25px,6.2vw,38px);margin:0 0 8px;line-height:1.12}
+.hero h1 em{color:var(--red);font-style:normal}
+.hero p{color:var(--ink-soft);font-size:15px;max-width:480px;margin:0 auto}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px 20px;margin-top:22px}
+.setup h3{font-family:"Fraunces",serif;font-size:16px;margin:0 0 4px}
+.fld{margin-bottom:20px}
+.fld>label{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:9px;letter-spacing:.01em}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font-family:inherit;font-size:13.5px;font-weight:600;padding:10px 15px;border-radius:11px;border:1.5px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer;transition:.12s}
+.seg button:hover{border-color:var(--steel)}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.seg.prod button.on{background:var(--steel);border-color:var(--steel)}
+.seg.diff button.on{background:var(--gold);border-color:var(--gold);color:#3a2a06}
+.persona-card{background:#FBF8F1;border:1px dashed var(--line2);border-radius:13px;padding:14px 16px;font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin-top:4px}
+.persona-card b{color:var(--navy)}
+.start-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:16px;font-family:"Fraunces",serif;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(21,35,59,.25);transition:.13s}
+.start-btn:hover{background:var(--navy2)}
+.notice{font-size:12px;color:var(--ink-dim);text-align:center;margin-top:14px;line-height:1.5}
+
+/* call screen */
+.callbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.callbar .who{display:flex;align-items:center;gap:11px}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--steel),var(--navy));color:#fff;flex-shrink:0;font-family:"Fraunces",serif;font-weight:900}
+.avatar.talking{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(43,90,158,.4)}50%{box-shadow:0 0 0 8px rgba(43,90,158,0)}}
+.who .nm{font-family:"Fraunces",serif;font-weight:700;font-size:16px;line-height:1.1}
+.who .st{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-dim)}
+.who .st.live{color:var(--green)}
+.callbar .end{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;color:#fff;background:var(--red);border:none;padding:9px 15px;border-radius:11px;cursor:pointer}
+
+.transcript{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 16px;min-height:340px;max-height:54vh;overflow-y:auto;margin-bottom:14px}
+.msg{margin-bottom:16px;display:flex;flex-direction:column;max-width:86%}
+.msg.me{margin-left:auto;align-items:flex-end}
+.msg.them{margin-right:auto;align-items:flex-start}
+.msg .lbl{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:4px}
+.msg .bub{padding:12px 15px;border-radius:15px;font-size:15px;line-height:1.5}
+.msg.me .bub{background:var(--navy);color:#fff;border-bottom-right-radius:5px}
+.msg.them .bub{background:#EFEAE0;color:var(--ink);border-bottom-left-radius:5px}
+.msg.sys .bub{background:#FFF8EC;border:1px solid #EBD7A8;color:#5c4a1f;font-size:13.5px;border-radius:12px}
+.msg.sys{max-width:100%;align-items:center;text-align:center;margin-left:auto;margin-right:auto}
+.typing .bub{color:var(--ink-dim);font-style:italic}
+
+/* mic controls */
+.miczone{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;text-align:center}
+.micbtn{width:78px;height:78px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--steel),var(--navy));color:#fff;font-size:30px;cursor:pointer;box-shadow:0 6px 20px rgba(43,90,158,.4);transition:.15s;display:inline-grid;place-items:center}
+.micbtn:hover{transform:scale(1.05)}
+.micbtn.listening{background:linear-gradient(135deg,var(--red),#a8322d);animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,63,.5)}50%{box-shadow:0 0 0 14px rgba(214,69,63,0)}}
+.micbtn:disabled{opacity:.4;cursor:default}
+.michint{font-size:13px;color:var(--ink-soft);margin-top:10px;min-height:20px}
+.heard{font-size:14px;color:var(--ink);background:#F4F1EA;border-radius:10px;padding:10px 12px;margin-top:10px;display:none;text-align:left}
+.heard.show{display:block}
+.heard .h-lbl{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.textfallback{margin-top:12px;display:flex;gap:8px}
+.textfallback input{flex:1;border:1.5px solid var(--line2);border-radius:11px;padding:12px 14px;font-family:inherit;font-size:15px;outline:none}
+.textfallback input:focus{border-color:var(--steel)}
+.textfallback button{border:none;background:var(--navy);color:#fff;border-radius:11px;padding:0 18px;font-weight:700;cursor:pointer;font-family:inherit}
+.toggle-mode{font-size:12px;color:var(--steel);background:none;border:none;cursor:pointer;margin-top:10px;font-family:inherit;text-decoration:underline}
+
+/* feedback report */
+.report{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);padding:28px 22px}
+.report .score-ring{text-align:center;margin-bottom:20px}
+.report .score-ring .big{font-family:"Fraunces",serif;font-weight:900;font-size:56px;line-height:1}
+.report .score-ring .big.hi{color:var(--green)}.report .score-ring .big.mid{color:var(--gold-d)}.report .score-ring .big.lo{color:var(--red)}
+.report .score-ring .verdict{font-size:15px;color:var(--ink-soft);margin-top:4px}
+.rsec{margin-bottom:18px}
+.rsec h4{font-family:"Fraunces",serif;font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.rsec ul{margin:0;padding-left:20px}
+.rsec li{font-size:14px;line-height:1.6;margin-bottom:5px}
+.rsec.good h4{color:var(--green)}.rsec.work h4{color:var(--red)}.rsec.coach h4{color:var(--steel)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.metric{background:#FBF8F1;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.metric .mlbl{font-size:11px;color:var(--ink-soft);font-weight:600}
+.metric .mbar{height:7px;background:#ECE7DB;border-radius:5px;margin-top:7px;overflow:hidden}
+.metric .mbar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--steel),var(--steel-l))}
+.metric .mval{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;color:var(--steel);float:right}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:13px;padding:15px 20px;font-family:"Fraunces",serif;font-weight:700;font-size:15px;cursor:pointer;transition:.13s;width:100%}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
+.btn-ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line2)}
+.spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{text-align:center;color:var(--ink-dim);font-family:"IBM Plex Mono",monospace;font-size:11px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="appbar">
+  <div class="logo">ASB <span>Sales Trainer</span></div>
+  <div class="pin">practice calls 📞</div>
+</div>
+
+<!-- ============ SETUP ============ -->
+<section class="screen active" id="scr-setup">
+  <div class="hero">
+    <h1>Run a <em>practice call</em></h1>
+    <p>Pitch a live AI prospect by voice. They'll push back, ask questions, and stall — just like a real call. When you hang up, you get scored with coaching.</p>
+  </div>
+
+  <div class="setup">
+    <div class="fld">
+      <label>What are you selling on this call?</label>
+      <div class="seg prod" id="segProd">
+        <button data-v="term life" class="on">Term Life</button>
+        <button data-v="whole life">Whole Life</button>
+        <button data-v="final expense">Final Expense</button>
+        <button data-v="Medicare Supplement">Medicare Supp</button>
+        <button data-v="health">Health</button>
+        <button data-v="disability income">Disability</button>
+      </div>
+    </div>
+
+    <div class="fld">
+      <label>Who are you calling?</label>
+      <div class="seg" id="segPersona">
+        <button data-v="warm" class="on">Warm lead</button>
+        <button data-v="cold">Cold call</button>
+        <button data-v="referral">Referral</button>
+        <button data-v="callback">Callback (requested info)</button>
+      </div>
+    </div>
+
+    <div class="fld">
+      <label>How tough should the prospect be?</label>
+      <div class="seg diff" id="segDiff">
+        <button data-v="easy">Easy</button>
+        <button data-v="realistic" class="on">Realistic</button>
+        <button data-v="tough">Tough</button>
+        <button data-v="brutal">Brutal</button>
+      </div>
+    </div>
+
+    <div class="persona-card" id="personaPreview">Loading your prospect…</div>
+
+    <div style="margin-top:20px">
+      <button class="start-btn" id="startCall">📞 Start the call</button>
+    </div>
+    <div class="notice" id="voiceNotice">Voice works best in Chrome or Edge. If your mic isn't supported, you can type instead — there's a toggle on the call screen.</div>
+  </div>
+
+  <footer>ASB Financial · Sales Trainer · keep grinding 🐾</footer>
+</section>
+
+<!-- ============ CALL ============ -->
+<section class="screen" id="scr-call">
+  <div class="callbar">
+    <div class="who">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <div class="nm" id="prospectName">Prospect</div>
+        <div class="st" id="callStatus">connecting…</div>
+      </div>
+    </div>
+    <button class="end" id="endCall">■ End &amp; score</button>
+  </div>
+
+  <div class="transcript" id="transcript"></div>
+
+  <div class="miczone" id="miczone">
+    <button class="micbtn" id="micBtn" disabled>🎤</button>
+    <div class="michint" id="micHint">Tap the mic and start your pitch</div>
+    <div class="heard" id="heardBox"><div class="h-lbl">You said</div><div id="heardText"></div></div>
+    <div class="textfallback" id="textFallback" style="display:none">
+      <input type="text" id="textInput" placeholder="Type what you'd say…" autocomplete="off">
+      <button id="textSend">Send</button>
+    </div>
+    <button class="toggle-mode" id="toggleMode">⌨️ Switch to typing</button>
+  </div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="screen" id="scr-report">
+  <div id="reportHost"></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ CONFIG STATE ============ */
+let cfg={prod:"term life",persona:"warm",diff:"realistic"};
+function wireSeg(id,key){
+  $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    cfg[key]=b.dataset.v;[...$(id).children].forEach(x=>x.classList.toggle("on",x===b));
+    buildPersona();});
+}
+wireSeg("segProd","prod");wireSeg("segPersona","persona");wireSeg("segDiff","diff");
+
+/* ============ PERSONA GENERATOR ============ */
+const NAMES=[["Margaret Doyle","M",67],["Tom Whitfield","T",54],["Denise Carter","D",43],["Ray Sullivan","R",61],["Patty Nguyen","P",38],["Frank Russo","F",58],["Gloria Bennett","G",72],["Curtis Hale","C",47],["Brenda Park","B",51],["Wendell Cross","W",64]];
+let persona=null;
+function buildPersona(){
+  const pick=NAMES[Math.floor(Math.random()*NAMES.length)];
+  // age skews older for Medicare/final expense
+  let name=pick[0],initial=pick[1],age=pick[2];
+  if(cfg.prod==="Medicare Supplement"||cfg.prod==="final expense"){age=Math.max(age,65);}
+  if(cfg.prod==="disability income"||cfg.prod==="term life"){age=Math.min(age,55);}
+  const situations={
+    "term life":"married with two kids, a mortgage, and no coverage besides a small work policy",
+    "whole life":"comfortable financially, already has term, wondering about permanent coverage and cash value",
+    "final expense":"on a fixed income, doesn't want to burden the kids with funeral costs",
+    "Medicare Supplement":"just turned 65, overwhelmed by Medicare mail, not sure what a supplement even does",
+    "health":"self-employed, lost group coverage, worried about premiums and deductibles",
+    "disability income":"a small business owner whose income stops if they can't work"
+  };
+  const toneByPersona={
+    warm:"interested but cautious — you filled out a form online",
+    cold:"caught off guard, a little annoyed at being interrupted",
+    referral:"polite because a friend referred you, but still skeptical",
+    callback:"you requested info, so you're expecting the call but busy"
+  };
+  persona={name,initial,age,prod:cfg.prod,
+    situation:situations[cfg.prod],
+    tone:toneByPersona[cfg.persona],
+    diff:cfg.diff};
+  const diffWord={easy:"They'll warm up quickly and won't fight hard.",realistic:"They'll raise normal objections and need real answers.",tough:"They'll be skeptical, price-focused, and slow to trust.",brutal:"They'll be impatient, interrupt, and look for reasons to hang up."}[cfg.diff];
+  $("personaPreview").innerHTML='<b>'+esc(name)+', '+age+'</b> — '+esc(persona.situation)+'. On this call they\'re '+esc(persona.tone)+'. <b>'+esc(({easy:"Easy",realistic:"Realistic",tough:"Tough",brutal:"Brutal"})[cfg.diff])+':</b> '+diffWord;
+}
+buildPersona();
+
+/* ============ CALL STATE ============ */
+let history=[];        // {role, content} for the API
+let convoLog=[];       // for the report
+let speaking=false, listening=false, useText=false, callOver=false;
+let recog=null;
+
+/* ============ SPEECH SETUP ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canSpeak="speechSynthesis"in window;
+function setupRecog(){
+  if(!SR)return false;
+  recog=new SR();recog.lang="en-US";recog.interimResults=true;recog.continuous=false;recog.maxAlternatives=1;
+  let finalText="";
+  recog.onstart=()=>{listening=true;finalText="";$("micBtn").classList.add("listening");$("micHint").textContent="Listening… tap again when you're done";$("heardBox").classList.remove("show");};
+  recog.onresult=e=>{let interim="";finalText="";
+    for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t;else interim+=t;}
+    const shown=(finalText||interim).trim();
+    if(shown){$("heardBox").classList.add("show");$("heardText").textContent=shown;}
+  };
+  recog.onerror=e=>{listening=false;$("micBtn").classList.remove("listening");
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("micHint").textContent="Mic blocked — switching to typing.";switchToText();}
+    else{$("micHint").textContent="Didn't catch that. Tap the mic to try again.";}};
+  recog.onend=()=>{listening=false;$("micBtn").classList.remove("listening");
+    const said=($("heardText").textContent||"").trim();
+    if(said&&!callOver){$("micHint").textContent="Tap the mic to respond";sendTurn(said);}
+    else if(!callOver){$("micHint").textContent="Tap the mic and start your pitch";}};
+  return true;
+}
+function speak(text){
+  return new Promise(res=>{
+    if(!canSpeak){res();return;}
+    try{window.speechSynthesis.cancel();}catch(e){}
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=.98;u.pitch=persona.age>62?.92:1.0;
+    // try to pick a voice matching gender hint
+    const voices=window.speechSynthesis.getVoices();
+    if(voices.length){
+      const femaleNames=["Margaret","Denise","Patty","Gloria","Brenda","Samantha","Victoria","Karen","Moira","Tessa"];
+      const wantF=femaleNames.some(n=>persona.name.startsWith(n));
+      const v=voices.find(v=>/en[-_]US/i.test(v.lang)&&(wantF?/female|samantha|victoria|karen|zira|susan/i.test(v.name):/male|david|alex|fred|daniel/i.test(v.name)))||voices.find(v=>/en[-_]US/i.test(v.lang));
+      if(v)u.voice=v;
+    }
+    speaking=true;$("avatar").classList.add("talking");$("callStatus").textContent="speaking…";
+    u.onend=()=>{speaking=false;$("avatar").classList.remove("talking");$("callStatus").textContent="on the call";$("callStatus").classList.add("live");res();};
+    u.onerror=()=>{speaking=false;$("avatar").classList.remove("talking");res();};
+    window.speechSynthesis.speak(u);
+  });
+}
+if(canSpeak){try{window.speechSynthesis.onvoiceschanged=()=>{};window.speechSynthesis.getVoices();}catch(e){}}
+
+/* ============ START CALL ============ */
+$("startCall").addEventListener("click",startCall);
+function startCall(){
+  callOver=false;history=[];convoLog=[];
+  $("avatar").textContent=persona.initial;
+  $("prospectName").textContent=persona.name;
+  $("callStatus").textContent="ringing…";$("callStatus").classList.remove("live");
+  $("transcript").innerHTML="";
+  showScreen("call");
+  // mic availability
+  const hasMic=setupRecog();
+  if(!hasMic){useText=true;switchToText(true);} else {useText=false;$("micBtn").disabled=false;$("textFallback").style.display="none";$("toggleMode").textContent="⌨️ Switch to typing";}
+  sysMsg("Call connected. You're calling "+persona.name+" about "+labelProd(persona.prod)+". Go ahead and open the call.");
+  // prospect answers the phone
+  setTimeout(()=>{
+    const opener=phoneOpener();
+    addMsg("them",opener);
+    history.push({role:"assistant",content:opener});
+    convoLog.push({who:"prospect",text:opener});
+    if(!useText)speak(opener);
+    $("callStatus").textContent="on the call";$("callStatus").classList.add("live");
+  },800);
+}
+function labelProd(p){return({"term life":"term life insurance","whole life":"whole life insurance","final expense":"a final expense policy","Medicare Supplement":"a Medicare Supplement","health":"health insurance","disability income":"disability income insurance"})[p]||p;}
+function phoneOpener(){
+  const o={warm:["Hello?","Hi, this is "+persona.name+"."],cold:["Hello?","Yeah? Who's this?"],referral:["Hello, this is "+persona.name+".","Hi there."],callback:["Hello?","Hi, yes, this is "+persona.name+"."]}[cfg.persona];
+  return o[Math.floor(Math.random()*o.length)];
+}
+
+/* ============ TURN LOOP ============ */
+let turnInFlight=false;
+async function sendTurn(userText){
+  if(callOver||!userText)return;
+  if(turnInFlight)return;        // ignore overlapping sends (e.g. double mic-fire)
+  turnInFlight=true;
+  addMsg("me",userText);
+  history.push({role:"user",content:userText});
+  convoLog.push({who:"me",text:userText});
+  $("heardBox").classList.remove("show");$("heardText").textContent="";
+  $("micBtn").disabled=true;
+  const typingEl=addTyping();
+  try{
+    const reply=await callClaude();
+    typingEl.remove();
+    addMsg("them",reply);
+    history.push({role:"assistant",content:reply});
+    convoLog.push({who:"prospect",text:reply});
+    if(!useText)await speak(reply);
+  }catch(err){
+    typingEl.remove();
+    // roll back the unanswered user turn so the next attempt isn't corrupted
+    if(history.length&&history[history.length-1].role==="user")history.pop();
+    if(convoLog.length&&convoLog[convoLog.length-1].who==="me")convoLog.pop();
+    sysMsg("⚠️ "+(err&&err.message?err.message:"Connection failed")+" — your last line wasn't sent. Tap the mic (or Send) to try again.");
+  }
+  turnInFlight=false;
+  $("micBtn").disabled=false;
+}
+
+/* ============ CLAUDE API — the prospect ============ */
+function prospectSystemPrompt(){
+  const diffLine={
+    easy:"You are fairly receptive. You raise one or two light objections but warm up quickly if the agent is decent.",
+    realistic:"You raise normal, realistic objections (price, need, 'let me think about it', spouse, trust). You need real answers before moving forward. You can be sold if the agent handles you well.",
+    tough:"You are skeptical and price-focused. You push back hard, are slow to trust, and need strong value before you'll consider anything. You don't give easy wins.",
+    brutal:"You are impatient and guarded. You interrupt, question why you should care, and look for reasons to end the call. Only a genuinely strong, respectful pitch keeps you on."
+  }[persona.diff];
+  return "You are role-playing as a realistic insurance prospect on a practice sales call. The user is an insurance agent practicing their pitch. Stay fully in character as the prospect at all times — never break character, never coach, never narrate.\n\nYOUR CHARACTER:\n- Name: "+persona.name+", age "+persona.age+".\n- Situation: you are "+persona.situation+".\n- The agent is trying to sell you "+labelProd(persona.prod)+".\n- Your mindset right now: "+persona.tone+".\n\nDIFFICULTY: "+diffLine+"\n\nHOW TO BEHAVE:\n- Talk like a real person on the phone: short, natural, conversational. Usually 1-3 sentences. This is spoken dialogue, not an essay.\n- Raise the kinds of objections a real prospect with your situation would: cost, whether you really need it, already have something, need to talk to your spouse, don't trust cold callers, bad timing, etc.\n- React to what the agent actually says. If they handle an objection well, acknowledge it and maybe move forward a little. If they're pushy, vague, or wrong, get more resistant.\n- Don't be impossible — if the agent runs a genuinely strong call, you can gradually warm up and even agree to a next step. Reward good selling.\n- Never volunteer to buy instantly; make them earn it.\n- Stay on the phone unless the agent is rude, gives up, or you've reached a natural end.\n- Do not use stage directions or asterisks. Just speak your lines as the prospect.";
+}
+async function callClaude(){
+  const msgs=history.map(m=>({role:m.role,content:m.content}));
+  const body=JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,system:prospectSystemPrompt(),messages:msgs});
+  let lastErr=null;
+  // retry up to 3 times for transient failures
+  for(let attempt=1;attempt<=3;attempt++){
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:{"Content-Type":"application/json"},body
+      });
+      const raw=await res.text();
+      if(!res.ok){
+        // surface the real API error
+        let detail=raw;
+        try{const j=JSON.parse(raw);detail=(j.error&&(j.error.message||j.error.type))||raw;}catch(e){}
+        lastErr=new Error("API "+res.status+": "+detail);
+        // 429 (rate limit) and 5xx are worth retrying; 4xx (bad request) is not
+        if(res.status===429||res.status>=500){await sleep(700*attempt);continue;}
+        throw lastErr;
+      }
+      let data;try{data=JSON.parse(raw);}catch(e){lastErr=new Error("Bad JSON from API: "+raw.slice(0,120));await sleep(500*attempt);continue;}
+      const txt=(data.content||[]).map(b=>b.type==="text"?b.text:"").join("").trim();
+      if(!txt){lastErr=new Error("Empty reply from API");await sleep(500*attempt);continue;}
+      return txt;
+    }catch(e){
+      lastErr=e;
+      // network error — retry
+      if(/Failed to fetch|NetworkError|load failed/i.test(e.message||"")){await sleep(700*attempt);continue;}
+      throw e;
+    }
+  }
+  throw lastErr||new Error("Unknown error");
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+/* ============ END CALL → REPORT ============ */
+$("endCall").addEventListener("click",endCall);
+async function endCall(){
+  if(callOver)return;callOver=true;
+  try{window.speechSynthesis.cancel();}catch(e){}
+  if(recog&&listening){try{recog.stop();}catch(e){}}
+  showScreen("report");
+  $("reportHost").innerHTML='<div class="report" style="text-align:center;padding:50px 22px"><div class="spinner" style="border-color:rgba(21,35,59,.2);border-top-color:var(--navy);width:30px;height:30px"></div><p style="color:var(--ink-soft);margin-top:16px">Scoring your call…</p></div>';
+  // If barely any conversation, skip grading
+  const myTurns=convoLog.filter(m=>m.who==="me").length;
+  if(myTurns===0){
+    $("reportHost").innerHTML='<div class="report"><div class="rsec"><h4>No call to score</h4><p style="font-size:14px;color:var(--ink-soft)">You hung up before saying anything. Start a new call and run your pitch!</p></div><button class="btn btn-primary" id="againBtn">← New call</button></div>';
+    $("againBtn").addEventListener("click",()=>showScreen("setup"));
+    return;
+  }
+  try{
+    const report=await gradeCall();
+    renderReport(report);
+  }catch(err){
+    $("reportHost").innerHTML='<div class="report"><div class="rsec work"><h4>Couldn\'t generate the report</h4><p style="font-size:13.5px;color:var(--ink-soft);line-height:1.5">The scoring request failed:</p><p style="font-size:12.5px;color:var(--red);font-family:\'IBM Plex Mono\',monospace;background:#FBEBEA;border-radius:8px;padding:10px 12px;word-break:break-word">'+esc(err&&err.message?err.message:"unknown error")+'</p><p style="font-size:13px;color:var(--ink-soft)">Your call still happened — you can read the transcript or run another.</p></div><button class="btn btn-primary" id="againBtn">📞 New call</button><button class="btn btn-ghost" id="seeTx" style="margin-top:10px">Read the transcript</button></div>';
+    $("againBtn").addEventListener("click",()=>showScreen("setup"));
+    var st=$("seeTx");if(st)st.addEventListener("click",showTranscript);
+  }
+}
+async function gradeCall(){
+  const transcript=convoLog.map(m=>(m.who==="me"?"AGENT: ":"PROSPECT: ")+m.text).join("\n");
+  const sys="You are an expert insurance sales coach reviewing a practice call. The AGENT is practicing selling "+labelProd(persona.prod)+" to a "+persona.diff+"-difficulty prospect named "+persona.name+" ("+persona.situation+").\n\nGrade the agent's performance and respond with ONLY a valid JSON object (no markdown, no backticks, no preamble) in exactly this shape:\n{\"score\":<0-100 integer>,\"verdict\":\"<one short sentence>\",\"metrics\":{\"rapport\":<0-100>,\"discovery\":<0-100>,\"objection_handling\":<0-100>,\"closing\":<0-100>},\"did_well\":[\"<point>\",\"<point>\",\"<point>\"],\"work_on\":[\"<point>\",\"<point>\",\"<point>\"],\"coaching\":[\"<specific tip>\",\"<specific tip>\"]}\n\nBe specific and reference what the agent actually said. Be encouraging but honest. If the agent did something well, name it. If they missed discovery questions, ignored objections, were pushy, or never asked for a next step, say so. Keep each point to one sentence.";
+  const body=JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,system:sys,messages:[{role:"user",content:"Here is the call transcript:\n\n"+transcript+"\n\nGrade it and return the JSON."}]});
+  let lastErr=null;
+  for(let attempt=1;attempt<=3;attempt++){
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body});
+      const raw=await res.text();
+      if(!res.ok){
+        let detail=raw;try{const j=JSON.parse(raw);detail=(j.error&&(j.error.message||j.error.type))||raw;}catch(e){}
+        lastErr=new Error("API "+res.status+": "+detail);
+        if(res.status===429||res.status>=500){await sleep(700*attempt);continue;}
+        throw lastErr;
+      }
+      let data;try{data=JSON.parse(raw);}catch(e){lastErr=new Error("Bad JSON from API");await sleep(500*attempt);continue;}
+      let txt=(data.content||[]).map(b=>b.type==="text"?b.text:"").join("").trim();
+      txt=txt.replace(/```json|```/g,"").trim();
+      const start=txt.indexOf("{"),end=txt.lastIndexOf("}");
+      if(start>=0&&end>=0)txt=txt.slice(start,end+1);
+      return JSON.parse(txt);
+    }catch(e){
+      lastErr=e;
+      if(/Failed to fetch|NetworkError|load failed/i.test(e.message||"")){await sleep(700*attempt);continue;}
+      throw e;
+    }
+  }
+  throw lastErr||new Error("Unknown error");
+}
+function renderReport(r){
+  const score=Math.max(0,Math.min(100,r.score|0));
+  const cls=score>=80?"hi":score>=60?"mid":"lo";
+  const m=r.metrics||{};
+  const mc=(lbl,v)=>{v=Math.max(0,Math.min(100,v|0));return '<div class="metric"><span class="mval">'+v+'</span><div class="mlbl">'+lbl+'</div><div class="mbar"><i style="width:'+v+'%"></i></div></div>';};
+  let html='<div class="report">';
+  html+='<div class="score-ring"><div class="big '+cls+'">'+score+'</div><div class="verdict">'+esc(r.verdict||"")+'</div></div>';
+  html+='<div class="metrics">'+mc("Rapport",m.rapport)+mc("Discovery",m.discovery)+mc("Objection handling",m.objection_handling)+mc("Closing",m.closing)+'</div>';
+  const list=(arr)=>(arr||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
+  html+='<div class="rsec good"><h4>✓ What you did well</h4><ul>'+list(r.did_well)+'</ul></div>';
+  html+='<div class="rsec work"><h4>△ What to work on</h4><ul>'+list(r.work_on)+'</ul></div>';
+  html+='<div class="rsec coach"><h4>🎯 Coaching</h4><ul>'+list(r.coaching)+'</ul></div>';
+  html+='<button class="btn btn-primary" id="againBtn">📞 Run another call</button>';
+  html+='<button class="btn btn-ghost" id="reviewBtn" style="margin-top:10px">Read the transcript</button>';
+  html+='</div>';
+  $("reportHost").innerHTML=html;
+  $("againBtn").addEventListener("click",()=>showScreen("setup"));
+  $("reviewBtn").addEventListener("click",showTranscript);
+}
+function showTranscript(){
+  let html='<div class="report"><div class="rsec"><h4>📋 Call transcript</h4></div><div class="transcript" style="max-height:60vh">';
+  convoLog.forEach(m=>{html+='<div class="msg '+(m.who==="me"?"me":"them")+'"><div class="lbl">'+(m.who==="me"?"You":persona.name)+'</div><div class="bub">'+esc(m.text)+'</div></div>';});
+  html+='</div><button class="btn btn-primary" id="backRep" style="margin-top:14px">← Back</button></div>';
+  $("reportHost").innerHTML=html;
+  $("backRep").addEventListener("click",()=>endCall.cached?renderReport(endCall.cached):showScreen("setup"));
+}
+
+/* ============ MIC + TEXT CONTROLS ============ */
+$("micBtn").addEventListener("click",()=>{
+  if(speaking){try{window.speechSynthesis.cancel();}catch(e){}}
+  if(listening){try{recog.stop();}catch(e){}return;}
+  try{recog.start();}catch(e){}
+});
+$("toggleMode").addEventListener("click",()=>{useText?switchToVoice():switchToText();});
+function switchToText(force){
+  useText=true;$("textFallback").style.display="flex";$("micBtn").style.display="none";
+  $("micHint").textContent="Type your line and hit send";$("toggleMode").textContent="🎤 Switch to voice";
+  if(force)$("toggleMode").style.display=SR?"inline-block":"none";
+}
+function switchToVoice(){
+  if(!SR){return;}
+  useText=false;$("textFallback").style.display="none";$("micBtn").style.display="inline-grid";$("micBtn").disabled=false;
+  $("micHint").textContent="Tap the mic to respond";$("toggleMode").textContent="⌨️ Switch to typing";
+}
+$("textSend").addEventListener("click",sendText);
+$("textInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendText();});
+function sendText(){const v=$("textInput").value.trim();if(!v||callOver)return;$("textInput").value="";sendTurn(v);}
+
+/* ============ TRANSCRIPT HELPERS ============ */
+function addMsg(who,text){
+  const el=document.createElement("div");el.className="msg "+who;
+  el.innerHTML='<div class="lbl">'+(who==="me"?"You":persona.name)+'</div><div class="bub">'+esc(text)+'</div>';
+  $("transcript").appendChild(el);scrollT();return el;
+}
+function sysMsg(text){const el=document.createElement("div");el.className="msg sys";el.innerHTML='<div class="bub">'+esc(text)+'</div>';$("transcript").appendChild(el);scrollT();}
+function addTyping(){const el=document.createElement("div");el.className="msg them typing";el.innerHTML='<div class="lbl">'+esc(persona.name)+'</div><div class="bub">…</div>';$("transcript").appendChild(el);scrollT();return el;}
+function scrollT(){const t=$("transcript");t.scrollTop=t.scrollHeight;}
+
+/* ============ SCREENS ============ */
+function showScreen(n){["setup","call","report"].forEach(s=>$("scr-"+s).classList.toggle("active",s===n));window.scrollTo({top:0,behavior:"smooth"});}
+
+})();
+</script>
+</body>
+</html>
